@@ -30,7 +30,53 @@ type WorkflowGenerateRequest = {
 type OpenRouterErrorPayload = {
   error: string;
   detail: string;
+  missingEnvVars?: string[];
+  vercelEnv?: string;
+  deploymentUrl?: string;
 };
+
+const DEFAULT_AI_MODEL = "deepseek/deepseek-v4-flash";
+
+function getDeploymentContext() {
+  return {
+    vercelEnv: process.env.VERCEL_ENV?.trim(),
+    deploymentUrl: process.env.VERCEL_URL?.trim(),
+  };
+}
+
+function getMissingOpenRouterEnvVars(apiKey?: string): string[] {
+  return apiKey ? [] : ["OPENROUTER_API_KEY"];
+}
+
+function buildOpenRouterConfigurationErrorPayload(
+  missingEnvVars: string[],
+  model: string,
+): OpenRouterErrorPayload {
+  const { vercelEnv, deploymentUrl } = getDeploymentContext();
+  const deploymentSummary =
+    vercelEnv || deploymentUrl
+      ? `This request is running on Vercel${vercelEnv ? ` (${vercelEnv})` : ""}${deploymentUrl ? ` at ${deploymentUrl}` : ""}.`
+      : "This request is not running with Vercel deployment metadata.";
+
+  return {
+    error: "OpenRouter is not configured.",
+    detail: [
+      `Missing ${missingEnvVars.join(", ")} on the server.`,
+      `AI_MODEL defaults to ${model} if it is not set.`,
+      deploymentSummary,
+      vercelEnv === "preview"
+        ? "If you added the key only to the Production environment, this preview deployment will still fail until OPENROUTER_API_KEY is also added to Preview or you open the Production domain."
+        : null,
+      "For local development, add the missing values to .env.local and restart the dev server.",
+      "For Vercel deployments, add the missing values in Project Settings > Environment Variables for the active environment, then redeploy.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    missingEnvVars,
+    vercelEnv,
+    deploymentUrl,
+  };
+}
 
 function parseIntake(value: unknown): WorkflowIntake | null {
   if (typeof value !== "object" || value === null) {
@@ -111,10 +157,19 @@ function buildOpenRouterErrorPayload(
   }
 
   if (status === 401 || status === 403) {
+    const { vercelEnv } = getDeploymentContext();
+
     return {
       error: "OpenRouter rejected the API key.",
-      detail:
-        "Check OPENROUTER_API_KEY in .env.local, confirm the key is active, then restart the dev server.",
+      detail: [
+        "Check that OPENROUTER_API_KEY is valid and active.",
+        vercelEnv
+          ? `This request is running in the Vercel ${vercelEnv} environment.`
+          : null,
+        "If this is local development, update .env.local and restart the dev server.",
+      ]
+        .filter(Boolean)
+        .join(" "),
     };
   }
 
@@ -135,7 +190,7 @@ function buildOpenRouterErrorPayload(
 export async function POST(request: Request) {
   const parsedRequest = parseRequest(await request.json().catch(() => null));
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
-  const model = process.env.AI_MODEL?.trim();
+  const model = process.env.AI_MODEL?.trim() || DEFAULT_AI_MODEL;
 
   if (!parsedRequest) {
     return Response.json(
@@ -147,12 +202,11 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!apiKey || !model) {
+  const missingEnvVars = getMissingOpenRouterEnvVars(apiKey);
+
+  if (missingEnvVars.length > 0) {
     return Response.json(
-      {
-        error:
-          "OpenRouter is not configured. Add OPENROUTER_API_KEY and AI_MODEL to .env.local, then restart the dev server.",
-      },
+      buildOpenRouterConfigurationErrorPayload(missingEnvVars, model),
       { status: 500 },
     );
   }
