@@ -1,0 +1,32 @@
+
+> automateme-app@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://172.30.80.1:3000
+- Environments: .env.local
+✓ Ready in 1018ms
+
+ GET / 200 in 481ms (next.js: 298ms, application-code: 184ms)
+ POST /api/workflows/generate 500 in 592ms (next.js: 74ms, application-code: 518ms)
+ POST /api/workflows/generate 500 in 98ms (next.js: 4ms, application-code: 95ms)
+ GET / 200 in 85ms (next.js: 48ms, application-code: 37ms)
+ POST /api/workflows/generate 500 in 548ms (next.js: 37ms, application-code: 511ms)
+ GET / 200 in 66ms (next.js: 43ms, application-code: 23ms)
+ GET / 200 in 92ms (next.js: 53ms, application-code: 39ms)
+ GET / 200 in 77ms (next.js: 45ms, application-code: 33ms)
+ GET / 200 in 66ms (next.js: 41ms, application-code: 25ms)
+ POST /api/workflows/generate 500 in 123ms (next.js: 32ms, application-code: 91ms)
+✓ Compiled in 108ms
+ GET / 200 in 138ms (next.js: 92ms, application-code: 46ms)
+ GET / 200 in 108ms (next.js: 4ms, application-code: 104ms)
+✓ Compiled in 41ms
+ GET / 200 in 121ms (next.js: 80ms, application-code: 41ms)
+ GET / 200 in 110ms (next.js: 5ms, application-code: 105ms)
+ POST /api/workflows/generate 500 in 551ms (next.js: 43ms, application-code: 508ms)
+  Reload env: .env.local
+ GET / 200 in 160ms (next.js: 83ms, application-code: 77ms)
+ GET / 200 in 33ms (next.js: 5ms, application-code: 29ms)
+ POST /api/workflows/generate 500 in 566ms (next.js: 58ms, application-code: 508ms)
+[?25h
